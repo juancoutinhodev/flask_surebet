@@ -1,0 +1,25 @@
+<div class="sidebar">
+    <div class="sidebar-wrapper">
+        <div class="logo" style="text-align:center;">
+            <a href="javascript:void(0)" class="simple-text logo-normal">
+                <img src="/static/assets/img/logo escrito2.png" alt="Logo" style="max-width:100%; height:auto;" class="logo-image">
+            </a>
+        </div>
+        <ul class="nav">
+            <li class="{% if request.path == '/' %}active{% endif %}">
+                <a href="/">
+                    <i class="tim-icons icon-tv-2"></i>
+                    <p>Monitor</p>
+                </a>
+            </li>
+            {% if current_user.is_authenticated and current_user.is_admin %}
+            <li class="{% if request.path == '/users' %}active{% endif %}">
+                <a href="{{ url_for('views.admin_users') }}">
+                    <i class="tim-icons icon-single-02"></i>
+                    <p>Gerenciar Usuários</p>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

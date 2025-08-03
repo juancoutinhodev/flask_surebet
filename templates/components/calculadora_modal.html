@@ -1,0 +1,269 @@
+<div class="custom-modal" id="calc-modal" style="display:none;">
+  <div class="custom-modal-content">
+  <span class="custom-modal-close" onclick="document.getElementById('calc-modal').style.display='none'">&times;</span>
+  <br>
+  <br>
+  <h2>CALCULADORA DE SUREBETS</h2>
+  <div class="calc-modal-stack">
+  <div class="calc-info">
+    <div><strong>EVENTO:</strong> <span id="calc-evento"></span></div>
+    <div><strong>MERCADO:</strong> <span id="calc-mercado"></span></div>
+    <div><strong>CHANCE:</strong> <span id="calc-chance"></span></div>
+  </div>
+  <form id="surebet-form" onsubmit="event.preventDefault(); calcularSurebet();">
+    <label for="odd1">ODD 1:</label>
+    <input type="number" id="odd1" step="0.01" required>
+
+    <label for="odd2">ODD 2:</label>
+    <input type="number" id="odd2" step="0.01" required>
+
+    <label for="odd3">ODD 3:</label>
+    <input type="number" id="odd3" step="0.01">
+
+    <label for="stake">STAKE TOTAL:</label>
+    <input type="number" id="stake" step="0.01" required>
+
+    <button type="button" onclick="calcularSurebet()">Calcular</button>
+  </form>
+  <span class="calc-resultado-erro" style="color:#00ff44 !important;">
+    <h2>RESULTADO:</h2>
+    <p id="resultado"></p>
+  </span>
+</div>
+</div>
+</div>
+<script>
+function abrirCalculadoraModal({evento, mercado, chance, odd1, odd2, odd3}) {
+  document.getElementById('calc-modal').style.display = 'flex';
+  document.getElementById('calc-evento').textContent = evento || '';
+  document.getElementById('calc-mercado').textContent = mercado || '';
+  document.getElementById('calc-chance').textContent = chance || '';
+  document.getElementById('odd1').value = odd1 || '';
+  document.getElementById('odd2').value = odd2 || '';
+  document.getElementById('odd3').value = odd3 || '';
+  document.getElementById('stake').value = '';
+  document.getElementById('resultado').innerHTML = '';
+}
+
+function calcularSurebet() {
+  let odd1 = parseFloat(document.getElementById("odd1").value.replace(',', '.'));
+  let odd2 = parseFloat(document.getElementById("odd2").value.replace(',', '.'));
+  let odd3 = parseFloat(document.getElementById("odd3").value.replace(',', '.')) || 0;
+  let stake = parseFloat(document.getElementById("stake").value.replace(',', '.'));
+  if (odd1 > 1 && odd2 > 1 && stake > 0) {
+    let totalInverse = (1 / odd1) + (1 / odd2) + (odd3 > 1 ? (1 / odd3) : 0);
+    if (totalInverse < 1) {
+      let stake1 = (stake * (1 / odd1)) / totalInverse;
+      let stake2 = (stake * (1 / odd2)) / totalInverse;
+      let stake3 = odd3 > 1 ? (stake * (1 / odd3)) / totalInverse : 0;
+      let profit = stake * (1 - totalInverse);
+      document.getElementById("resultado").innerHTML =
+        `SUREBET ENCONTRADA!<br>
+        APOSTA 1: R$ ${stake1.toFixed(2)}<br>
+        APOSTA 2: R$ ${stake2.toFixed(2)}<br>` +
+        (odd3 > 1 ? `APOSTA 3: R$ ${stake3.toFixed(2)}<br>` : '') +
+        `LUCRO ESPERADO: R$ ${profit.toFixed(2)}`;
+    } else {
+      document.getElementById("resultado").innerHTML = "❌ NÃO HÁ ARBITRAGEM POSSÍVEL!";
+    }
+  } else {
+    document.getElementById("resultado").innerHTML = "⚠️ PREENCHA VALORES VÁLIDOS!";
+  }
+}
+</script>
+<style>
+.custom-modal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+.custom-modal-content {
+  background: #181818;
+  border-radius: 15px;
+  padding: 32px 32px 24px 32px;
+  min-width: 320px;
+  max-width: 98vw;
+  box-shadow: 0 0 24px #00ff44aa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.custom-modal-close {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  font-size: 2rem;
+  color: #00ff44;
+  cursor: pointer;
+  font-weight: bold;
+  transition: color 0.2s;
+  z-index: 2;
+}
+.custom-modal-close:hover {
+  color: #fff;
+}
+.custom-modal-content h2 {
+  color: #00ff44;
+  margin-bottom: 24px;
+  text-align: center;
+  font-size: 2.1rem;
+  font-weight: bold;
+}
+.calc-info,
+#surebet-form,
+.calc-resultado {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 18px auto;
+  text-align: left;
+  color: #00ff44;
+}
+.calc-info div {
+  margin-bottom: 2px;
+  color: #00ff44;
+  font-size: 1rem;
+  font-weight: 500;
+}
+#surebet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#surebet-form label {
+  color: #00ff44;
+  font-size: 1rem;
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+#surebet-form input {
+  background: #111;
+  border: 1.5px solid #00ff44;
+  border-radius: 5px;
+  color: #00ff44;
+  padding: 8px 10px;
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  outline: none;
+  transition: border 0.2s;
+}
+#surebet-form input:focus {
+  border: 1.5px solid #00ff44;
+}
+#surebet-form button[type="button"] {
+  background: #00ff44;
+  color: #111;
+  border: none;
+  border-radius: 5px;
+  padding: 12px 0;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-top: 8px;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+#surebet-form button[type="button"]:hover {
+  background: #0dff00;
+}
+.calc-resultado {
+  color: #00ff44;
+  font-size: 1.1rem;
+  margin-top: 18px;
+  font-weight: bold;
+}
+.calc-info {
+  color: #00ff44;
+  font-size: 1.08rem;
+  font-weight: bold;
+  margin-bottom: 14px;
+}
+.calc-info strong {
+  color: #00ff44;
+  font-weight: bold;
+}
+#surebet-form label {
+  color: #00ff44;
+  font-size: 1.05rem;
+  font-weight: bold;
+  margin-top: 7px;
+}
+#surebet-form input[type="number"] {
+  background: #111;
+  color: #00ff44;
+  border: 1px solid #00ff44;
+  border-radius: 8px;
+  font-size: 1.07rem;
+  padding: 5px 10px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+#surebet-form input[type="number"]:focus {
+  outline: none;
+  border-color: #00ff44;
+  box-shadow: 0 0 6px #00ff44cc;
+}
+#surebet-form button[type="button"] {
+  background: #00ff44;
+  color: #000;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+
+  font-size: 1.09rem;
+  margin-top: 10px;
+  padding: 8px 0;
+  width: 100%;
+  transition: background 0.2s, color 0.2s;
+}
+#surebet-form button[type="button"]:hover {
+  background: #00ff44;
+  color: #111;
+}
+.calc-resultado h2 {
+  margin-bottom: 4px;
+  font-size: 1.2rem;
+  color: #00ff44;
+}
+.calc-modal-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  gap: 0 !important;
+}
+.calc-modal-stack > .calc-info,
+.calc-modal-stack > #surebet-form,
+.calc-modal-stack > .calc-resultado {
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0 auto 18px auto !important;
+  text-align: left !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  float: none !important;
+}
+#surebet-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  box-sizing: border-box !important;
+}
+#surebet-form label, #surebet-form input {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#surebet-form button[type="button"] {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 8px !important;
+}
+
+</style>

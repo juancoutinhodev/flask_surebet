@@ -1,0 +1,1167 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Dashboard {% endblock title %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="/static/assets/libs/choices.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='assets/css/custom-styles.css') }}">
+<style>
+    body {
+        background-color: #111; /* Fundo preto para todo o corpo */
+        color: #ffffff; /* Texto branco para contraste */
+    }
+    .odds-table th {
+        background: #00ff44 !important;
+        color: #111 !important;
+        font-weight: bold;
+        border-radius: 12px !important;
+        border: none !important;
+        padding: 12px 18px !important;
+        font-size: 1.08rem;
+        box-shadow: 0 0 5px #00ff44aa;
+        text-align: center;
+        letter-spacing: 1px;
+    }
+    .odds-table thead tr {
+        background: transparent;
+    }
+    .odds-table td {
+        background: transparent;
+        color: #fff;
+        font-size: 1.05rem;
+        text-align: center;
+        border: none;
+        padding: 10px 12px;
+        vertical-align: middle;
+    }
+    .odds-table {
+        border-radius: 18px !important;
+        overflow: hidden;
+        border-collapse: separate !important;
+        border-spacing: 16px 0;
+        margin-bottom: 0;
+        margin: 4px;
+    }
+    .odds-table tr {
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 4px;
+        margin: 4px;
+    }
+    .info-panel {
+        background: #000;
+        border: 1px solid #0dff00;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: stretch;
+    }
+    .info-panel .info-box {
+        background: #00ff44;
+        color: #111;
+        border-radius: 8px;
+        padding: 10px 0;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.05rem;
+        margin-bottom: 10px;
+        box-shadow: 0 0 8px #00ff44aa;
+    }
+    .info-panel .btn-success {
+        background: #00ff44 !important;
+        color: #111 !important;
+        border-radius: 8px;
+        border: none;
+        font-weight: bold;
+        font-size: 1.08rem;
+        box-shadow: 0 0 8px #00ff44aa;
+        margin-top: 8px;
+    }
+    .info-panel .btn-success:hover {
+        background: #00e63b !important;
+        color: #111 !important;
+    }
+    .profit-value {
+        color: #111 !important;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+    .betting-signals > li {
+        background: transparent !important;
+        border: none !important;
+        margin-bottom: 18px;
+        padding: 0;
+        width: 100% !important;
+        max-width: 100vw;
+        box-sizing: border-box;
+        display: block;
+    }
+    .odds-table tr td:last-child {
+        
+        font-size: 1.18rem;
+        font-weight: bold;
+        color: #00ff44;
+    }
+    /* Remove default table borders */
+    .table-bordered {
+        border: none !important;
+    }
+    .vertical-divider {
+        width: 2px;
+        min-width: 2px;
+        background: linear-gradient(to bottom, #00ff44 0%, #00ff44cc 100%);
+        margin: 0 18px;
+        border-radius: 1px;
+        box-shadow: 0 0 8px #00ff44aa;
+        height: auto;
+        align-self: stretch;
+    }
+    .info-panel {
+        margin-left: 0;
+    }
+    .infos-title {
+        text-align: center;
+        color: #00ff44cc;
+        font-weight: bold;
+        font-size: 1.15rem;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 4px #00ff44cc;
+    }
+    .profit-label {
+        color: #000000;
+        font-weight: bold;
+    }
+    .profit-value {
+        color: #000000;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+    .expira-label {
+        color: #000000;
+    }
+    .expira-value {
+        color: #000000;
+    }
+    .calc-btn {
+        background: #0dff00 !important;
+        color: #000 !important;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 0 8px #00ff44aa;
+        margin-top: 8px;
+    }
+    .calc-btn:hover {
+        background: #00e63b !important;
+        color: #111 !important;
+    }
+    .filter-section .card,
+    .card.filter-section,
+    .card.filter-section *,
+    .filter-section .card * {
+        background: #000 !important;
+    }
+    .filter-btn-green {
+        background: #00ff44cc !important;
+        color: #000 !important;
+
+        background: #0dff00 !important;
+        color: #000 !important;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 0 8px #00ff44aa;
+        margin-top: 8px;
+        letter-spacing: 1px;
+        transition: background 0.2s, color 0.2s;
+    }
+    .filter-btn-green:hover, .filter-btn-green:focus {
+        background: #00e63b !important;
+        color: #111 !important;
+    }
+    /* Filtros verdes unificados e corrigidos */
+select.form-control.filter-input-green,
+select.filter-input-green,
+input.filter-input-green,
+input[type="date"].filter-input-green,
+input[type="number"].filter-input-green {
+    background: #00ff44 !important;
+    color: #111 !important;
+    border: 2px solid #00ff44 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 6px #00ff4440 !important;
+    font-size: 1.08em !important;
+    padding: 8px 14px !important;
+    margin-bottom: 8px !important;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+}
+select.form-control.filter-input-green:focus,
+select.filter-input-green:focus,
+input.filter-input-green:focus {
+    background: #00ff44 !important;
+    color: #111 !important;
+    border-color: #00ff44 !important;
+    outline: none !important;
+    box-shadow: 0 0 12px #00ff44 !important;
+}
+.filter-input-green::placeholder {
+    color: #111 !important;
+    opacity: 1;
+    font-weight: 500;
+}
+select.form-control.filter-input-green option,
+select.form-control.filter-input-green optgroup,
+select.filter-input-green option,
+select.filter-input-green optgroup {
+    background: #00ff44 !important;
+    color: #111 !important;
+}
+select.form-control.filter-input-green option:checked,
+select.filter-input-green option:checked,
+select.form-control.filter-input-green option:focus,
+select.filter-input-green option:focus {
+    background: #00ff44 !important;
+    color: #111 !important;
+}
+/* Fim filtros verdes unificados */
+
+label {
+  color: #fff !important;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* Dropdown do select aberto - Chrome, Edge, Opera */
+select.form-control.filter-input-green,
+select.filter-input-green,
+input.filter-input-green,
+input[type="date"].filter-input-green,
+input[type="number"].filter-input-green {
+    background: #00ff44 !important;
+    color: #111 !important;
+    border: 2px solid #00ff44 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 6px #00ff4440 !important;
+    font-size: 1.08em !important;
+    padding: 8px 14px !important;
+    margin-bottom: 8px !important;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+}
+
+/* Dropdown aberto: opções e fundo verde neon */
+select.form-control.filter-input-green option,
+select.form-control.filter-input-green optgroup,
+select.filter-input-green option,
+select.filter-input-green optgroup {
+    background: #00ff44 !important;
+    color: #111 !important;
+}
+select.filter-input-green option:checked,
+select.filter-input-green option:focus {
+    background: #00ff44 !important;
+    color: #111 !important;
+}
+
+/* Dropdown do select aberto - Firefox */
+select.filter-input-green option,
+select.filter-input-green optgroup {
+    background: #00ff44 !important;
+    color: #111 !important;
+}
+
+/* Remove highlight azul do sistema no option selecionado */
+select.filter-input-green option:checked,
+select.filter-input-green option:focus {
+    background: #00ff44 !important;
+    color: #111 !important;
+}
+
+
+@media (max-width: 991px) {
+        .vertical-divider {
+            display: none;
+        }
+        .info-panel { margin-top: 20px; }
+        .odds-table th, .odds-table td { font-size: 0.98rem; padding: 8px 6px; }
+    }
+
+/* Estilo dedicado para a calculadora no modal */
+.custom-modal-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.custom-modal-content label {
+    color: #adffb0;
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+.custom-modal-content input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #00ff44;
+    border-radius: 5px;
+    background: #181818;
+    color: #fff;
+    font-size: 1rem;
+}
+.custom-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.calc-info, .calc-resultado {
+    width: 100%;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: left;
+}
+#surebet-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.custom-modal-content button[type="button"] {
+    background: #00ff44;
+    color: #111;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 0;
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-top: 8px;
+    transition: background 0.2s;
+}
+.custom-modal-content button[type="button"]:hover {
+    background: #0dff00;
+}
+.custom-modal-content h2, .custom-modal-content #resultado {
+    color: #adffb0;
+    margin-top: 10px;
+}
+.calc-info {
+    margin-bottom: 18px;
+    color: #0dff00;
+    font-size: 1rem;
+    display: block;
+}
+.calc-info div {
+    margin-bottom: 2px;
+    font-weight: 500;
+}
+.calc-resultado {
+    margin-top: 10px;
+    color: #0dff00;
+    font-size: 1.1rem;
+    text-align: left;
+}
+.calc-resultado h2 {
+    margin-bottom: 4px;
+    font-size: 1.2rem;
+    color: #0dff00;
+}
+.responsive-table-wrapper {
+    width: 100%;
+    overflow-x: visible;
+    margin-bottom: 8px;
+}
+@media (max-width: 991.98px) {
+    .responsive-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+@media (max-width: 991.98px) {
+    .odds-table th, .odds-table td { font-size: 0.98rem; padding: 8px 6px; }
+    .odds-table th.d-none, .odds-table td.d-none { display: none !important; }
+}
+@media (max-width: 767.98px) {
+    .odds-table th, .odds-table td { font-size: 0.92rem; padding: 6px 4px; }
+    .odds-table th.d-none, .odds-table td.d-none { display: none !important; }
+}
+@media (max-width: 575.98px) {
+    .odds-table th, .odds-table td { font-size: 0.87rem; padding: 5px 2px; }
+}
+.odds-mobile-card {
+  display: none;
+}
+.surebet-mobile-card {
+  display: none;
+}
+@media (max-width: 991.98px) {
+  .surebet-mobile-card {
+    display: block;
+    background: #181818;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px #00ff4433;
+    margin: 14px 0;
+    padding: 10px 10px 10px 14px;
+    color: #fff;
+    font-size: 1rem;
+    border: 1px solid #00ff44;
+    position: relative;
+  }
+  .surebet-mobile-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.96rem;
+    margin-bottom: 2px;
+    color: #adffb0;
+  }
+  .surebet-mobile-header .profit {
+    font-weight: bold;
+    color: #00ff44;
+    background: #101;
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 1.03rem;
+    margin-right: 8px;
+    box-shadow: 0 0 4px #00ff44aa;
+  }
+  .surebet-mobile-header .date, .surebet-mobile-header .age, .surebet-mobile-header .sport {
+    font-size: 0.98em;
+    margin-right: 8px;
+    color: #adffb0;
+  }
+  .surebet-mobile-event {
+    font-weight: bold;
+    font-size: 1.08rem;
+    margin: 3px 0 6px 0;
+    color: #fff;
+    letter-spacing: 1px;
+    text-shadow: 0 0 2px #00ff44;
+  }
+  .surebet-mobile-odds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+  .surebet-mobile-odd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #222;
+    border-radius: 7px;
+    padding: 4px 7px;
+    margin-bottom: 2px;
+    font-size: 0.98rem;
+  }
+  .surebet-mobile-odd .bookmaker {
+    font-weight: bold;
+    color: #00ff44;
+    margin-right: 8px;
+    font-size: 0.97em;
+    min-width: 70px;
+  }
+  .surebet-mobile-odd .odd-value a {
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.05em;
+    text-decoration: underline dotted #00ff44;
+    margin: 0 7px;
+  }
+  .surebet-mobile-odd .market {
+    color: #adffb0;
+    font-size: 0.93em;
+    margin-left: 6px;
+  }
+  .surebet-mobile-odd .league {
+    color: #b0b0b0;
+    font-size: 0.88em;
+    margin-left: 8px;
+  }
+  .surebet-mobile-footer {
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+    font-size: 0.97em;
+    color: #adffb0;
+    flex-wrap: wrap;
+  }
+  .surebet-mobile-footer .calc-btn {
+    flex: 1;
+    min-width: 120px;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .responsive-table-wrapper, .vertical-divider {
+    display: none !important;
+  }
+  .odds-mobile-card {
+    display: block;
+    background: #181818;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px #00ff4433;
+    margin: 12px 0;
+    padding: 16px 14px;
+    color: #fff;
+    font-size: 1rem;
+  }
+  .odds-mobile-card .mbk-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #00ff4422;
+    padding-bottom: 8px;
+  }
+  .odds-mobile-card .mbk-row:last-child {
+    border-bottom: none;
+  }
+  .odds-mobile-card .mbk-label {
+    font-weight: bold;
+    color: #00ff44;
+    margin-right: 8px;
+    min-width: 80px;
+  }
+  .odds-mobile-card .mbk-value {
+    color: #fff;
+    flex: 1;
+    word-break: break-word;
+  }
+  .odds-mobile-card .mbk-odd {
+    font-weight: bold;
+    color: #00ff44;
+    margin-left: 8px;
+  }
+}
+</style>
+
+<!-- Inclui o modal dinâmico da calculadora -->
+{% include 'components/calculadora_modal.html' %}
+
+
+<!-- Modal da Calculadora -->
+<div id="calculatorModal" class="custom-modal" style="display:none;">
+    <div class="custom-modal-content">
+        <button class="close-modal-btn" id="closeCalculatorModal" title="Fechar">&times;</button>
+        <div class="calculator-modal-title">Calculadora de Surebets</div>
+        <div id="calculatorModalBody" style="min-height:420px;display:flex;align-items:center;justify-content:center;">
+            <span style="color:#00ff44;">Carregando calculadora...</span>
+        </div>
+    </div>
+</div>
+
+<style>
+.custom-modal {
+    position: fixed;
+    z-index: 1055;
+    left: 0; top: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.75);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.2s;
+}
+.custom-modal-content {
+    background: #111;
+    border-radius: 18px;
+    min-height: 440px;
+    max-width: 98vw;
+    width: 100%;
+    box-sizing: border-box;
+    padding-bottom: 18px;
+}
+
+/* Resultado da calculadora igual ao bloco .calc-resultado */
+.calculator-modal-title {
+    color: #00ff44;
+    font-size: 1.28rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.calculator-modal-resultado, .custom-modal-content .calc-resultado {
+    margin-top: 14px;
+    color: #adffb0;
+    font-size: 1.18rem;
+    text-align: left;
+    font-weight: bold;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 8px;
+}
+.calculator-modal-resultado h2, .custom-modal-content .calc-resultado h2 {
+    margin-bottom: 4px;
+    font-size: 1.22rem;
+    color: #adffb0;
+    font-weight: bold;
+}
+
+.custom-modal-close {
+    position: absolute;
+    left: 22px;
+    top: 22px;
+    font-size: 2rem;
+    color: #00ff44;
+    cursor: pointer;
+    font-weight: bold;
+    transition: color 0.2s;
+    z-index: 2;
+}
+.custom-modal-close:hover {
+    color: #fff;
+}
+.custom-modal-content {
+    padding: 24px 18px;
+    box-shadow: 0 0 32px #00ff44bb;
+    min-width: 320px;
+    max-width: 420px;
+    min-height: 420px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+.calculator-modal-title {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 24px;
+    color: #00ff44;
+    font-size: 2.2rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+.close-modal-btn {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    font-size: 1.5rem;
+    color: #0dff00;
+    background: none;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+    z-index: 10;
+    line-height: 1;
+    padding: 0;
+}
+.close-modal-btn:hover {
+    color: #fff;
+}
+</style>
+
+
+{% endblock stylesheets %}
+
+{% block content %}
+<div class="content">
+    <div id="loading-spinner" class="content">
+        <div class="container">
+            <div class="row pt-4">
+                <div class="col-md-6 mt-5 offset-md-3">
+                    <div class="card">
+                        <div class="card-body px-5 py-3">
+                            <div class="d-flex justify-content-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                            </div>
+                            <p class="text-center mt-3" id="loading-message">Loading data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Filters</h5>
+            </div>
+           
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Casa de Apostas</label>
+                        <select id="bookmaker-filter" class="form-control filter-input-green" name="bookmakers" multiple style="min-height: 44px;">
+  {% for casa in bookmakers %}
+    <option value="{{ casa }}">{{ casa }}</option>
+  {% endfor %}
+</select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Esportes</label>
+                        <select id="sport-filter" class="form-control filter-input-green" multiple>
+    <!-- Opções serão preenchidas via JS -->
+</select>
+                    </div>
+                    <div class="col-md-2">
+                        <label>Data</label>
+                        <input type="date" id="date-filter" class="form-control filter-input-green">
+                    </div>
+                    <div class="col-md-2">
+                        <label>Min Profit</label>
+                        <input type="number" id="profit-filter" class="form-control filter-input-green" step="0.01">
+                    </div>
+                  
+                    <div class="col-md-2">
+                        <label>Ordenar por</label>
+                        <select id="sort-filter" class="form-control filter-input-green" onchange="applyFilters()">
+                            <option value="desc">Mais Recente</option>
+                            <option value="asc">Mais Antigo</option>
+                        </select>
+                    </div>
+                    
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button id="apply-filters" class="btn btn-success filter-btn-green" style="background:#00ff44 !important;color:#000 !important;">Aplicar filtros</button>
+                        <button id="clear-filters" class="btn btn-success filter-btn-green" style="background:#00ff44 !important;color:#000 !important;">Limpar Filtros</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="betting-signals-container" class="betting-signals-container" style="display: none;">
+        <ul class="betting-signals" id="betting-signals"></ul>
+    </div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+
+<script>
+function closeSidebarOnResize() {
+  if (window.innerWidth < 1474) {
+    document.body.classList.remove('nav-open');
+    var sidebar = document.querySelector('.sidebar');
+    if (sidebar) sidebar.classList.remove('show');
+  }
+}
+window.addEventListener('resize', closeSidebarOnResize);
+window.addEventListener('DOMContentLoaded', closeSidebarOnResize);
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+<script>
+function fetchOpportunities() {
+    fetch('http://localhost:8080/api/opportunities')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Received data:', data);
+            displayOpportunities(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('loading-message').textContent = 'Error loading data. Retrying...';
+        });
+}
+
+function displayOpportunities(opportunities) {
+    const signalsContainer = document.getElementById('betting-signals');
+    document.getElementById('loading-spinner').style.display = 'none';
+    document.getElementById('betting-signals-container').style.display = 'block';
+
+    if (!opportunities || opportunities.length === 0) {
+        signalsContainer.innerHTML = '<li class="col-12 text-center"><h4>No betting opportunities found</h4></li>';
+        return;
+    }
+
+    signalsContainer.innerHTML = '';
+    opportunities.forEach((data,idx) => {
+        data.idx = idx;
+        addBettingSignal(data);
+    });
+}
+
+function addBettingSignal(data) {
+    const listItem = document.createElement('li');
+    listItem.className = 'list-group-item';
+
+    // Monta lista de odds disponíveis
+    let odds = [];
+    for (let i = 1; i <= 4; i++) {
+        if (data[`odds${i}`]) {
+            odds.push(data[`odds${i}`]);
+        }
+    }
+
+    // Monta query string para a calculadora
+    const queryString = odds
+        .slice(0, 3)
+        .map((odd, index) => `odd${index + 1}=${odd}`)
+        .join('&');
+
+    // Criar linhas da tabela de bookmakers
+    let bookmakerRows = '';
+    for (let i = 1; i <= 4; i++) {
+        if (data[`bookmaker${i}`]) {
+            bookmakerRows += `
+                <tr>
+                    <td><a target="_blank" href="${data[`event_link${i}`]}"> <span style="color: #fff; text-align: center;"><strong>${data[`bookmaker${i}`]}</strong>  <i class="fas fa-external-link-alt"></i></span></a></td>
+                    <td><strong>${data[`sport${i}`]}</strong></td>
+                    <td><strong>${data[`time${i}`]}</strong></td>
+                    <td><strong>${data[`event${i}`]}</strong></td>
+                    <td><strong>${data[`league${i}`]}</strong></td>
+                    <td><strong>${data[`market${i}`]}</strong></td>
+                    <td><strong>${data[`odds${i}`]}</strong></td>
+                </tr>
+            `;
+        }
+    }
+
+    // Bloco da tabela de bookmakers
+    const tableBlock = `
+      <div class="dados-table" style="flex:2;min-width:0;">
+        <div class="responsive-table-wrapper">
+          <table class="table odds-table table-bordered mb-0">
+            <thead>
+              <tr>
+                <th>Casa</th>
+                <th>Esporte</th>
+                <th>Hora</th>
+                <th>Evento</th>
+                <th>Liga</th>
+                <th>Mercado</th>
+                <th>Odd</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bookmakerRows}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+
+    // Bloco do painel de informações
+    const infoPanelBlock = `
+      <div class="info-panel" style="flex:1;min-width:260px;max-width:420px;margin-left:18px;">
+        <div class="infos-title">INFOS</div>
+        <div class="info-box mb-3">
+            <span class="profit-label">PROFIT:</span>
+            <span class="profit-value">${data.profit}%</span>
+        </div>
+        <div class="info-box mb-3">
+            <span class="expira-label">EXPIRA EM:</span>
+            <span class="expira-value">${data.age}</span>
+        </div>
+        <button class="btn btn-success w-100 mt-2 calc-btn calc-modal-btn" data-query="${queryString}">CALCULADORA</button>
+      </div>`;
+
+    // Monta o HTML final do <li> com dois blocos irmãos
+    listItem.innerHTML = tableBlock + infoPanelBlock;
+
+
+    // Botão com atributos data-odd1, data-odd2, data-odd3
+    const calculatorButton = `
+        <button class="btn btn-sm btn-primary w-100 mt-2 calc-modal-btn" 
+           data-query="${queryString}" 
+           data-odd1="${odds[0] || ''}" data-odd2="${odds[1] || ''}" data-odd3="${odds[2] || ''}"
+           title="Abrir Calculadora com até 3 odds">
+           <i class="fas fa-calculator"></i> Calcular
+        </button>
+    `;
+
+    // Renderização híbrida: cards no mobile, tabela no desktop
+    if (window.innerWidth <= 991) {
+        // Renderizar card mobile no novo padrão
+        let oddsHtml = '';
+        for (let i = 1; i <= 4; i++) {
+            if (data[`bookmaker${i}`]) {
+                oddsHtml += `
+                <div class="surebet-mobile-odd">
+                    <span class="bookmaker"><a href="${data[`event_link${i}`]}" target="_blank" style="color:#00ff44;"><strong>${data[`bookmaker${i}`]}</strong> <i class='fas fa-external-link-alt'></i></a></span>
+                    <span class="odd-value"><a href="${data[`event_link${i}`]}" target="_blank">${data[`odds${i}`]}</a></span>
+                    <span class="market">${data[`market${i}`]}</span>
+                </div>`;
+            }
+        }
+        listItem.innerHTML = `
+        <div class="surebet-mobile-card">
+          <div class="surebet-mobile-header">
+            <span class="profit">${data.profit}%</span>
+            <span class="date">${data.time || ''}</span>
+            <span class="sport">${data.sport1 || ''}</span>
+            <span class="age">${data.age || ''}</span>
+          </div>
+          <div class="surebet-mobile-event">${data.event1 || ''}</div>
+          <div class="surebet-mobile-odds-list">
+            ${oddsHtml}
+          </div>
+          <div class="surebet-mobile-footer">
+            <button class="btn btn-success calc-btn calc-modal-btn" data-query="${queryString}">CALCULADORA</button>
+          </div>
+        </div>
+        `;
+
+    } else {
+        // Renderizar tabela tradicional
+        listItem.innerHTML = `
+        <div class="row no-gutters align-items-stretch">
+            <div class="col-12 col-md-9 d-flex align-items-stretch">
+                <div class="responsive-table-wrapper">
+    <table class="table table-dark table-bordered odds-table mb-0">
+        <thead>
+            <tr>
+                <th>CASA</th>
+                <th>ESPORTE</th>
+                <th>DATA</th>
+                <th class="d-none d-sm-table-cell">LOCAL</th>
+                <th class="d-none d-md-table-cell">LIGA</th>
+                <th class="d-none d-lg-table-cell">MERCADO</th>
+                <th>ODDS</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${bookmakerRows}
+        </tbody>
+    </table>
+</div>
+                <div class="vertical-divider"></div>
+            </div>
+            <div class="col-12 col-md-3 d-flex flex-column justify-content-between">
+                <div class="info-panel p-3 mb-2">
+                    <div class="infos-title">INFOS</div>
+                    <div class="info-box mb-3">
+                        <span class="profit-label">PROFIT:</span>
+                        <span class="profit-value">${data.profit}%</span>
+                    </div>
+                    <div class="info-box mb-3">
+                        <span class="expira-label">EXPIRA EM:</span>
+                        <span class="expira-value">${data.age}</span>
+                    </div>
+                    <button class="btn btn-success w-100 mt-2 calc-btn calc-modal-btn" data-query="${queryString}">CALCULADORA</button>
+                </div>
+            </div>
+        </div>
+        `;
+    }
+
+    document.getElementById('betting-signals').appendChild(listItem);
+}
+
+
+let currentFilters = {
+    bookmaker: '',
+    sport: '',
+    date: '',
+    min_profit: '',
+    sort: 'desc' // Default value
+};
+
+// Estado de paginação
+let currentPage = 1;
+let lastPage = false;
+let isLoading = false;
+let infiniteData = [];
+
+// Initial fetch
+fetchOpportunities(1, false);
+
+// Remover polling automático para evitar conflito com infinite scroll
+// setInterval(fetchOpportunities, 5000);
+
+// Add this after your existing socket.io setup
+let filterOptions = {};
+
+async function loadFilterOptions() {
+    const response = await fetch('/api/filters');
+    filterOptions = await response.json();
+    
+    const bookmakerSelect = document.getElementById('bookmaker-filter');
+    const sportSelect = document.getElementById('sport-filter');
+    
+    bookmakerSelect.innerHTML = filterOptions.bookmakers.map(b => `<option value="${b}">${b}</option>`).join('');
+    
+    sportSelect.innerHTML = '<option value="">Todos Esportes</option>' +
+        filterOptions.sports.map(s => `<option value="${s}">${s}</option>`).join('');
+        
+    document.getElementById('profit-filter').placeholder = 
+        `Min: ${filterOptions.min_profit.toFixed(2)}`;
+}
+
+
+
+function formatDateToDDMMYYYY(dateStr) {
+    if (!dateStr) return '';
+    const [yyyy, mm, dd] = dateStr.split('-');
+    return `${dd}/${mm}`;
+}
+
+async function applyFilters() {
+    const bookmakerSelect = document.getElementById('bookmaker-filter');
+    const selectedBookmakers = Array.from(bookmakerSelect.selectedOptions).map(opt => opt.value);
+    const sportSelect = document.getElementById('sport-filter');
+    const selectedSports = Array.from(sportSelect.selectedOptions).map(opt => opt.value);
+    
+    // Monta os filtros como arrays para múltiplos parâmetros na query
+    currentFilters = {
+        bookmaker: selectedBookmakers,
+        sport: selectedSports,
+        date: formatDateToDDMMYYYY(document.getElementById('date-filter').value),
+        min_profit: document.getElementById('profit-filter').value,
+        sort: document.getElementById('sort-filter').value
+    };
+    console.log(currentFilters);
+    // Reset paginação
+    currentPage = 1;
+    lastPage = false;
+    infiniteData = [];
+    await fetchOpportunities(1, false);
+}
+
+async function fetchOpportunities(page = 1, append = false) {
+    if (isLoading || lastPage) return;
+    isLoading = true;
+    document.getElementById('loading-message').textContent = 'Carregando...';
+    const params = Object.entries(currentFilters).filter(([_, value]) => value !== '');
+    params.push(['page', page]);
+    params.push(['per_page', 20]);
+    const queryString = new URLSearchParams(params).toString();
+    try {
+        const response = await fetch(`/api/opportunities?${queryString}`);
+        const data = await response.json();
+        if (append) {
+            infiniteData = infiniteData.concat(data.items);
+        } else {
+            infiniteData = data.items;
+        }
+        lastPage = !data.has_next;
+        currentPage = data.page;
+        displayOpportunities(infiniteData, append);
+    } catch (err) {
+        document.getElementById('loading-message').textContent = 'Erro ao carregar.';
+    }
+    isLoading = false;
+}
+
+function displayOpportunities(opportunities, append = false) {
+    const signalsContainer = document.getElementById('betting-signals');
+    document.getElementById('loading-spinner').style.display = 'none';
+    document.getElementById('betting-signals-container').style.display = 'block';
+    if (!opportunities || opportunities.length === 0) {
+        signalsContainer.innerHTML = '<li class="col-12 text-center"><h4>Nenhuma oportunidade encontrada</h4></li>';
+        return;
+    }
+    if (!append) signalsContainer.innerHTML = '';
+    opportunities.forEach((data,idx) => {
+        data.idx = idx;
+        addBettingSignal(data);
+    });
+}
+
+window.addEventListener('scroll', () => {
+    if (lastPage || isLoading) return;
+    const scrollY = window.scrollY || window.pageYOffset;
+    const windowHeight = window.innerHeight;
+    const docHeight = document.body.offsetHeight;
+    if (scrollY + windowHeight >= docHeight - 400) {
+        fetchOpportunities(currentPage + 1, true);
+    }
+});
+
+// Removido o refresh automático para não conflitar com o infinite scroll.
+// setInterval(fetchOpportunities, 5000);
+
+// Load filter options when page loads
+document.addEventListener('DOMContentLoaded', loadFilterOptions);
+// Add event listeners
+document.getElementById('apply-filters').addEventListener('click', applyFilters);
+document.getElementById('clear-filters').addEventListener('click', () => {
+    document.getElementById('bookmaker-filter').value = '';
+    document.getElementById('sport-filter').value = '';
+    document.getElementById('date-filter').value = '';
+    document.getElementById('profit-filter').value = '';
+    // document.getElementById('age-filter').value = '';
+    applyFilters();
+});
+
+// Modal Calculadora - abrir e fechar, AJAX
+function openCalculatorModal(queryString) {
+    const modal = document.getElementById('calculatorModal');
+    const body = document.getElementById('calculatorModalBody');
+    modal.style.display = 'flex';
+    body.innerHTML = '<span style="color:#00ff44;">Carregando calculadora...</span>';
+    fetch(`/calculadora?${queryString}`)
+        .then(r => r.text())
+        .then(html => { body.innerHTML = html; })
+        .catch(() => { body.innerHTML = '<span style="color:red;">Erro ao carregar.</span>'; });
+}
+
+function closeCalculatorModal() {
+    document.getElementById('calculatorModal').style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+    // Botão de abrir modal dinâmico
+    if (e.target.closest('.calc-modal-btn')) {
+        const btn = e.target.closest('.calc-modal-btn');
+        // Recupera o card pai para extrair dados
+        const card = btn.closest('.info-panel, .card, li');
+        let evento = '', mercado = '', chance = '', odd1 = '', odd2 = '', odd3 = '';
+        // Tenta pegar as infos do card (ajuste conforme seu HTML)
+        if(card) {
+          // Exemplo: ajuste os selectors conforme necessário
+          const eventEl = card.querySelector('.event-name, .evento, [data-evento]');
+          if(eventEl) evento = eventEl.textContent || eventEl.getAttribute('data-evento') || '';
+          const marketEl = card.querySelector('.market-name, .mercado, [data-mercado]');
+          if(marketEl) mercado = marketEl.textContent || marketEl.getAttribute('data-mercado') || '';
+          const chanceEl = card.querySelector('.chance, [data-chance]');
+          if(chanceEl) chance = chanceEl.textContent || chanceEl.getAttribute('data-chance') || '';
+          // Odds: tenta pegar pelos atributos data-odd1, etc, ou pelo texto
+          odd1 = btn.getAttribute('data-odd1') || '';
+          odd2 = btn.getAttribute('data-odd2') || '';
+          odd3 = btn.getAttribute('data-odd3') || '';
+          // fallback: tenta pegar odds do card
+          if(!odd1) {
+            const o1 = card.querySelector('[data-odd1]');
+            if(o1) odd1 = o1.getAttribute('data-odd1') || o1.textContent;
+          }
+          if(!odd2) {
+            const o2 = card.querySelector('[data-odd2]');
+            if(o2) odd2 = o2.getAttribute('data-odd2') || o2.textContent;
+          }
+          if(!odd3) {
+            const o3 = card.querySelector('[data-odd3]');
+            if(o3) odd3 = o3.getAttribute('data-odd3') || o3.textContent;
+          }
+        }
+        // fallback para data-query (string tipo odd1=2&odd2=2.04...)
+        if(btn.hasAttribute('data-query')) {
+          const params = new URLSearchParams(btn.getAttribute('data-query'));
+          odd1 = odd1 || params.get('odd1') || '';
+          odd2 = odd2 || params.get('odd2') || '';
+          odd3 = odd3 || params.get('odd3') || '';
+        }
+        abrirCalculadoraModal({ evento, mercado, chance, odd1, odd2, odd3 });
+    }
+    // Botão de fechar modal antigo (pode remover se não usar)
+    if (e.target.id === 'closeCalculatorModal') {
+        closeCalculatorModal();
+    }
+    // Clique fora do conteúdo fecha também (antigo)
+    if (e.target.id === 'calculatorModal') {
+        closeCalculatorModal();
+    }
+});
+</script>
+{% endblock javascripts %}

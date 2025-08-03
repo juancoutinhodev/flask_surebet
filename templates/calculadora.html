@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Surebet</title>
+
+</head>
+<body>
+    <div class="calc-info">
+      <div><strong>Evento:</strong> {{ evento }}</div>
+      <div><strong>Mercado:</strong> {{ mercado }}</div>
+      <div><strong>Chance:</strong> {{ chance }}</div>
+    </div>
+    <form id="surebet-form">
+        <label for="odd1">Odd 1:</label>
+        <input type="number" id="odd1" step="0.01" required value="{{ odd1 or '' }}">
+
+        <label for="odd2">Odd 2:</label>
+        <input type="number" id="odd2" step="0.01" required value="{{ odd2 or '' }}">
+
+        <label for="odd3">Odd 3:</label>
+        <input type="number" id="odd3" step="0.01" required value="{{ odd3 or '' }}">
+
+        <label for="stake">Stake Total:</label>
+        <input type="number" id="stake" step="0.01" required>
+
+        <button type="button" onclick="calcularSurebet()"> Calcular</button>
+    </form>
+
+    <div class="calc-resultado">
+      <h2>Resultado:</h2>
+      <p id="resultado"></p>
+    </div>
+
+    <script>
+        function calcularSurebet() {
+            let odd1 = document.getElementById("odd1").value;
+                let odd2 = document.getElementById("odd2").value;
+                let odd3 = document.getElementById("odd3").value;
+                let stake = document.getElementById("stake").value;
+
+                // Corrigindo vírgulas para ponto
+
+                if (odd1 > 1 && odd2 > 1 && odd3 > 1 && stake > 0) {
+                    let totalInverse = (1 / odd1) + (1 / odd2) + (1 / odd3);
+
+                    if (totalInverse < 1) {
+                        let stake1 = (stake * (1 / odd1)) / totalInverse;
+                        let stake2 = (stake * (1 / odd2)) / totalInverse;
+                        let stake3 = (stake * (1 / odd3)) / totalInverse;
+                        let profit = stake * (1 - totalInverse);
+
+                        document.getElementById("resultado").innerHTML = 
+                            ` Surebet encontrada!<br>
+                             Aposta 1: R$ ${stake1.toFixed(2)}<br>
+                             Aposta 2: R$ ${stake2.toFixed(2)}<br>
+                             Aposta 3: R$ ${stake3.toFixed(2)}<br>
+                             Lucro esperado: R$ ${profit.toFixed(2)}`;
+                    } else {
+                        document.getElementById("resultado").innerHTML = "❌ Não há arbitragem possível!";
+                    }
+                } else {
+                    document.getElementById("resultado").innerHTML = "⚠️ Preencha valores válidos!";
+                }
+        }
+    </script>
+</body>
+</html>

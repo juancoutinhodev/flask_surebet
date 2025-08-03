@@ -1,0 +1,311 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Dashboard {% endblock title %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='assets/css/custom-styles.css') }}">
+<style>
+    body {
+        background-color: #000000; /* Fundo preto para todo o corpo */
+        color: #ffffff; /* Texto branco para contraste */
+    }
+    .card, .bookmaker-option, .betting-signals-container .card {
+        background-color: #000000; /* Fundo preto para os cards */
+        border: 1px solid #0dff00; /* Borda branca para demarcar as seções */
+    }
+    .bookmaker-details {
+        display: flex;
+        flex-wrap: wrap;
+        background-color: #000000; /* Fundo preto */
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #7bff00; /* Borda branca */
+        width: 100%;
+    }
+    .btn-primary, .btn-secondary {
+        background-color: #000000; /* Fundo preto para botões */
+        border: 1px solid #26ff00; /* Borda branca */
+        color: #ffffff; /* Texto branco */
+    }
+    .list-group-item {
+        background-color: #000000; /* Fundo preto */
+        color: #ffffff; /* Texto branco */
+        border: 1px solid #4dff00; /* Borda branca */
+    }
+    .profit-positive {
+        color: #00ff00;
+        font-weight: bold;
+    }
+    .profit-negative {
+        color: #ff0000;
+        font-weight: bold;
+    }
+    .bookmaker-details {
+        display: flex; /* Altera para flexbox */
+        flex-wrap: wrap; /* Permite que os itens quebrem linha se necessário */
+        background-color: rgb(0, 0, 0);
+        padding: 10px;
+        border-radius: 5px;
+        width: 100%; /* Garante que os detalhes ocupem toda a largura disponível */
+    }
+    .btn-primary {
+        margin-top: 8px;
+        width: 100%;
+    }
+    .bookmaker-option {
+        flex: 1 1 200px; /* Permite que cada opção ocupe pelo menos 200px e cresça conforme necessário */
+        padding: 10px;
+        border-radius: 5px;
+        background-color: rgba(0,0,0,0.1);
+        margin-bottom: 10px;
+    }
+    .betting-signals-container {
+        display: flex; /* Altera para flexbox */
+        flex-wrap: wrap; /* Permite que os itens quebrem linha */
+        gap: 10px; /* Espaçamento entre os itens */
+    }
+    .betting-signals-container .card {
+        flex: 1 1 300px; /* Permite que cada card ocupe pelo menos 300px e cresça conforme necessário */
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid #24c300;
+        background-color: #19cd01;
+    }
+    .bookmaker-details, .bet-details {
+        width: 100%;
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<div class="content">
+    <div id="loading-spinner" class="content">
+        <div class="container">
+            <div class="row pt-4">
+                <div class="col-md-6 mt-5 offset-md-3">
+                    <div class="card">
+                        <div class="card-body px-5 py-3">
+                            <div class="d-flex justify-content-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="sr-only">Loading...</span>
+                                </div>
+                            </div>
+                            <p class="text-center mt-3" id="loading-message">Loading data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Filters</h5>
+            </div>
+           
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Casa de Apostas</label>
+                        <select id="bookmaker-filter" class="form-control">
+                            <option value="">Todas Casas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Esportes</label>
+                        <select id="sport-filter" class="form-control">
+                            <option value="">All Sports</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label>Data</label>
+                        <input type="date" id="date-filter" class="form-control">
+                    </div>
+                    <div class="col-md-2">
+                        <label>Min Profit</label>
+                        <input type="number" id="profit-filter" class="form-control" step="0.01">
+                    </div>
+                  
+                    <div class="col-md-2">
+                        <label>Ordenar por</label>
+                        <select id="sort-filter" class="form-control" onchange="applyFilters()">
+                            <option value="desc">Mais Recente</option>
+                            <option value="asc">Mais Antigo</option>
+                        </select>
+                    </div>
+                    
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button id="apply-filters" class="btn btn-primary">Aplicar filtros</button>
+                        <button id="clear-filters" class="btn btn-secondary">Limpar Filtros</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="betting-signals-container" class="betting-signals-container" style="display: none;">
+        <ul class="betting-signals" id="betting-signals"></ul>
+    </div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.js"></script>
+<script>
+function fetchOpportunities() {
+    fetch('http://localhost:8080/api/opportunities')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Received data:', data);
+            displayOpportunities(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('loading-message').textContent = 'Error loading data. Retrying...';
+        });
+}
+
+function displayOpportunities(opportunities) {
+    const signalsContainer = document.getElementById('betting-signals');
+    document.getElementById('loading-spinner').style.display = 'none';
+    document.getElementById('betting-signals-container').style.display = 'block';
+
+    if (!opportunities || opportunities.length === 0) {
+        signalsContainer.innerHTML = '<li class="col-12 text-center"><h4>No betting opportunities found</h4></li>';
+        return;
+    }
+
+    signalsContainer.innerHTML = '';
+    opportunities.forEach(data => addBettingSignal(data));
+}
+
+function addBettingSignal(data) {
+    const listItem = document.createElement('li');
+    listItem.className = 'list-group-item';
+    
+    // Criar seções de bookmaker dinamicamente
+    let bookmakerSections = '';
+    for(let i = 1; i <= 4; i++) {
+        if(data[`bookmaker${i}`]) {
+            bookmakerSections += `
+                <li class="bookmaker-option mb-2">
+                    <p><strong>${data[`bookmaker${i}`]}</strong></p>
+                    <p>Esporte: ${data[`sport${i}`]}</p>
+                    <p>Data: ${data[`time${i}`]}</p>
+                    <p>Local: ${data[`event${i}`]}</p>
+                    <p>Liga: ${data[`league${i}`]}</p>
+                    <p>Mercado: ${data[`market${i}`]}</p>
+                    <p>Odds: ${data[`odds${i}`]}</p>
+                    ${data[`stake_limit${i}`] ? `<p>Stake Limit: ${data[`stake_limit${i}`]}</p>` : ''}
+                    ${data[`event_link${i}`] ? `
+                        <a href="${data[`event_link${i}`]}" 
+                           target="_blank" 
+                           class="btn btn-primary btn-sm w-100 mt-2">
+                            <i class="fas fa-external-link-alt"></i> Ver na Casa ${i}
+                        </a>
+                    ` : ''}
+                </li>
+            `;
+        }
+    }
+
+    listItem.innerHTML = `
+        <div>
+            <h5>${data.event1}</h5>
+            <span class="${parseFloat(data.profit) > 0 ? 'profit-positive' : 'profit-negative'}">
+                Profit: ${data.profit}%
+            </span>
+            <div class="bet-details">
+                <p><strong>Expira em:</strong> ${data.age}</p>
+            </div>
+            <ul class="bookmaker-details mt-3">
+                <h6>Bookmaker Options:</h6>
+                ${bookmakerSections}
+            </ul>
+        </div>
+    `;
+    
+    document.getElementById('betting-signals').prepend(listItem);
+}// Initial fetch
+fetchOpportunities();
+
+// Set up polling every 5 seconds
+setInterval(fetchOpportunities, 5000);
+
+// Add this after your existing socket.io setup
+let filterOptions = {};
+
+async function loadFilterOptions() {
+    const response = await fetch('/api/filters');
+    filterOptions = await response.json();
+    
+    const bookmakerSelect = document.getElementById('bookmaker-filter');
+    const sportSelect = document.getElementById('sport-filter');
+    
+    bookmakerSelect.innerHTML = '<option value="">Todas as Casas</option>' +
+        filterOptions.bookmakers.map(b => `<option value="${b}">${b}</option>`).join('');
+    
+    sportSelect.innerHTML = '<option value="">Todos Esportes</option>' +
+        filterOptions.sports.map(s => `<option value="${s}">${s}</option>`).join('');
+        
+    document.getElementById('profit-filter').placeholder = 
+        `Min: ${filterOptions.min_profit.toFixed(2)}`;
+}
+
+let currentFilters = {
+    bookmaker: '',
+    sport: '',
+    date: '',
+    min_profit: '',
+    sort: 'desc' // Default value
+};
+
+async function applyFilters() {
+    currentFilters = {
+        bookmaker: document.getElementById('bookmaker-filter').value,
+        sport: document.getElementById('sport-filter').value,
+        date: document.getElementById('date-filter').value,
+        min_profit: document.getElementById('profit-filter').value,
+        sort: document.getElementById('sort-filter').value
+    };
+    
+    await fetchOpportunities();
+}
+
+async function fetchOpportunities() {
+    console.log('Current filters:', currentFilters); // Debug log
+    const queryString = new URLSearchParams(
+        Object.entries(currentFilters).filter(([_, value]) => value !== '')
+    ).toString();
+    
+    const response = await fetch(`/api/opportunities?${queryString}`);
+    const opportunities = await response.json();
+    displayOpportunities(opportunities);
+}
+
+// Periodic refresh with filters
+setInterval(fetchOpportunities, 5000);
+
+// Load filter options when page loads
+document.addEventListener('DOMContentLoaded', loadFilterOptions);
+// Add event listeners
+document.getElementById('apply-filters').addEventListener('click', applyFilters);
+document.getElementById('clear-filters').addEventListener('click', () => {
+    document.getElementById('bookmaker-filter').value = '';
+    document.getElementById('sport-filter').value = '';
+    document.getElementById('date-filter').value = '';
+    document.getElementById('profit-filter').value = '';
+    document.getElementById('age-filter').value = '';
+    applyFilters();
+});</script>
+{% endblock javascripts %}

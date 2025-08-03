@@ -1,0 +1,114 @@
+{% extends "layouts/base-fullscreen.html" %}
+
+{% block title %} Login {% endblock %}
+
+{% block stylesheets %}
+<style>
+.login-background {
+    --bg-zoom: 100%; /* Altere aqui para aumentar/diminuir o zoom */
+    background: url('/static/assets/img/fundo login surebet.png') no-repeat center center;
+    background-size: var(--bg-zoom);
+    background-color: #000;
+    min-height: 100vh;
+}
+.login-card-custom {
+    max-width: 370px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 24px 18px 24px;
+    border-radius: 18px;
+    box-shadow: 0 0 32px #00ff44bb;
+    border: 1.5px solid #00ff44cc;
+}
+@media (max-width: 480px) {
+    .login-card-custom {
+        max-width: 98vw;
+        padding: 12px 4vw 8px 4vw;
+    }
+}
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+
+<div class="login-background">
+    <div class="content">
+        <div class="container">
+            <div class="row pt-5">
+                <div class="col-md-6 mt-5 offset-md-3 pt-5 mt-5">
+                    <div class="card" style="background:rgba(0, 0, 0, 0.674)">
+                        
+                        <div class="card-header text-center py-3">
+                            <h4 class="title">
+                                Entrar
+                            </h4>
+
+                            <!-- Logo -->
+
+                            <h6 class="card-category">
+                                {% with messages = get_flashed_messages(with_categories=true) %}
+                                    {% if messages %}
+                                        {% for category, message in messages %}
+                                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                                        {% endfor %}
+                                    {% else %}
+                                    {% endif %}
+                                {% endwith %}
+                            </h6>
+                        </div>
+
+                        <form role="form" method="post" action="">
+                                
+                            {{ form.hidden_tag() }} 
+
+                            <div class="card-body px-5 py-1"> 
+
+                                <div class="row">
+                                    <div class="col-md-12 px-md-1">
+                                        <div class="form-group">
+                                            <label>Username</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="tim-icons icon-single-02"></i></span>
+                                                </div>
+                                                {{ form.username(class="form-control") }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 px-md-1">
+                                        <div class="form-group">
+                                            <label>Password</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="tim-icons icon-lock-circle"></i></span>
+                                                </div>
+                                                {{ form.password(class="form-control", type="password") }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            
+                            <div class="card-footer text-center">
+                                <button type="submit" name="login" class="btn btn-fill btn-secondary">Login</button>
+                                
+                                <br /><br />
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<br />
+
+{% endblock content %}
+
+{% block javascripts %}{% endblock javascripts %}

@@ -1,0 +1,259 @@
+.betting-signals-container {
+    display: flex;
+    flex-direction: row; /* Alinha os itens horizontalmente por padrão */
+    gap: 10px;
+}
+
+.betting-signals > li {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+
+@media (max-width: 1473px) {
+  .betting-signals-container {
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+  .betting-signals > li {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 0 !important;
+    padding: 20px 14px 18px 14px !important;
+    box-sizing: border-box !important;
+    background: #181818 !important;
+    border: 2px solid #00ff44 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 16px 0 #00ff4422, 0 1.5px 6px 0 #000a !important;
+    margin-bottom: 22px !important;
+  }
+  .dados-table {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+  }
+  .dados-table .odds-table {
+    background: transparent !important;
+    border-radius: 10px !important;
+    margin-bottom: 0 !important;
+  }
+  .dados-table .odds-table tr {
+    border-bottom: 1px solid #232 !important;
+  }
+  .dados-table .odds-table td, .dados-table .odds-table th {
+    padding: 7px 5px !important;
+    font-size: 1.05em !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+  .dados-table .odds-table td:first-child,
+  .dados-table .odds-table th:first-child {
+    text-align: left !important;
+  }
+  .dados-table .odds-table td:last-child,
+  .dados-table .odds-table th:last-child {
+    text-align: right !important;
+  }
+  .filter-input-green,
+select.filter-input-green,
+input.filter-input-green,
+input[type="date"].filter-input-green,
+input[type="number"].filter-input-green {
+  background: #00ff44 !important;
+  color: #111 !important;
+  border: 2px solid #00ff44 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 6px #00ff4440 !important;
+  font-size: 1.08em !important;
+  padding: 8px 14px !important;
+  margin-bottom: 8px !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  height: 44px !important;
+  overflow-y: auto !important;
+}
+
+select.filter-input-green[multiple] {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  overflow-y: auto !important;
+}
+
+select.filter-input-green[multiple]:focus {
+  outline: none !important;
+  border-color: #00ff44 !important;
+  box-shadow: 0 0 0 2px #00ff44cc !important;
+}
+
+/* Neon Choices.js custom */
+.choices-neon .choices__inner,
+.choices__inner-neon {
+  background: #00ff44 !important;
+  color: #111 !important;
+  border: 2px solid #00ff44 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 6px #00ff4440 !important;
+  font-size: 1.08em !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+}
+.choices-neon .choices__list--dropdown,
+.choices__list--neon {
+  background: #111 !important;
+  border: 2px solid #00ff44 !important;
+  border-radius: 10px !important;
+  color: #fff !important;
+  box-shadow: 0 2px 18px #00ff4440 !important;
+}
+.choices-neon .choices__item--selectable,
+.choices__item--neon {
+  background: #00ff44 !important;
+  color: #111 !important;
+  border-radius: 6px !important;
+  margin: 2px 0;
+}
+.choices-neon .choices__item--selectable.is-highlighted {
+  background: #0dff00 !important;
+  color: #000 !important;
+}
+.choices-neon .choices__button,
+.choices__button--neon {
+  color: #111 !important;
+  background: #00ff44 !important;
+  border-radius: 4px !important;
+  border: none !important;
+  margin-left: 4px;
+}
+.choices-neon .choices__list--multiple .choices__item,
+.choices__item--neon {
+  background: #111 !important;
+  color: #00ff44 !important;
+  border: 1.5px solid #00ff44 !important;
+  border-radius: 8px !important;
+  margin: 2px 6px 2px 0;
+  font-weight: 600;
+}
+.choices-neon .choices__input--neon {
+  color: #111 !important;
+}
+/* Scrollbar neon/dark para Choices.js */
+.choices__list--dropdown::-webkit-scrollbar {
+  width: 8px;
+  background: #111;
+}
+.choices__list--dropdown::-webkit-scrollbar-thumb {
+  background: #00ff44;
+  border-radius: 4px;
+}
+.choices__list--dropdown::-webkit-scrollbar-thumb:hover {
+  background: #0dff00;
+}
+
+}
+select.filter-input-green[multiple]::-webkit-scrollbar-thumb {
+  background: #00ff44;
+  border-radius: 4px;
+}
+select.filter-input-green[multiple]::-webkit-scrollbar-thumb:hover {
+  background: #0dff00;
+}
+
+
+  .filter-input-green:focus {
+    outline: none !important;
+    border-color: #00ff44 !important;
+    box-shadow: 0 0 0 2px #00ff44cc !important;
+  }
+  label {
+    color: #eaffea !important;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .info-panel {
+    margin-top: 16px !important;
+    margin-bottom: 0 !important;
+    border-left: none !important;
+    border-top: 2px solid #00ff44 !important;
+    border-radius: 0 0 12px 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .info-panel .calc-btn, .info-panel .calc-modal-btn, .dados-table .calc-btn, .dados-table .calc-modal-btn {
+    margin-top: 10px !important;
+    margin-bottom: 2px !important;
+    border-radius: 7px !important;
+    font-weight: 700 !important;
+    font-size: 1.08em !important;
+    box-shadow: 0 1px 8px 0 #00ff4433 !important;
+    letter-spacing: 0.5px;
+    padding: 12px 0 !important;
+    width: 100% !important;
+    max-width: 100%;
+  }
+  .responsive-table-wrapper {
+    overflow-x: auto !important;
+    width: 100% !important;
+  }
+  .info-panel {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .info-panel {
+    margin-top: 16px !important;
+    margin-bottom: 0 !important;
+    border-left: none !important;
+    border-top: 2px solid #00ff44 !important;
+    border-radius: 0 0 12px 12px !important;
+  }
+
+
+@media (max-width: 991.98px) {
+  .surebet-mobile-card {
+    display: block !important;
+  }
+  .betting-table, .odds-table, .desktop-table-class {
+    display: none !important;
+  }
+}
+@media (min-width: 992px) {
+  .surebet-mobile-card {
+    display: none !important;
+  }
+  .betting-table, .odds-table, .desktop-table-class {
+    display: table !important;
+  }
+}
+
+.odds-table {
+    margin-top: 18px;
+}
+.odds-table th {
+    padding-top: 14px !important;
+}
+
+.betting-signals-container .card {
+    width: 100%; /* Faz com que cada linha ocupe toda a largura disponível */
+    min-height: 50px; /* Altura mínima de cada linha */
+    display: flex;
+    align-items: center; /* Alinha o conteúdo verticalmente no centro */
+    padding: 10px;
+    border: 1px solid #51ff00;
+    background-color: #000000;
+} 
